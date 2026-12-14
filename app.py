@@ -101,3 +101,73 @@ if st.button("Analyze Resume"):
 
         except Exception as e:
             st.error(f"Error: {e}")
+st.title("Job Description")
+jd = st.text_input(
+    "Paste the job description here..."
+)
+
+if st.button("Match Job Description"):
+
+    if jd.strip() is None:
+        st.error("Please upload the Job Description")
+
+
+    else:
+        try:
+
+            # Extract resume text
+            resume_text = extract_resume_text(uploaded_file)
+
+            st.subheader("Extracted Resume Text")
+
+            st.text_area(
+                "Resume Content",
+                resume_text,
+                height=200
+            )
+
+            # Prepare Gemini prompt
+            prompt = f"""
+                    You are an expert technical recruiter and career advisor.
+
+                    Analyze the candidate's resume against the provided job description.
+                    RESUME:{resume_text}
+                    JOB DESCRIPTION:{jd}
+                    Provide a detailed and honest job matching report with the following sections:
+                    1. **Job Match Score:** Give an estimated match percentage based on the candidate's skills, qualifications, and experience relevant to the job requirements. Explain the score briefly.
+
+                    2. **Matching Skills:** Identify skills and technologies present in both the resume and job description.
+                    3. **Missing Skills:** Identify important skills mentioned in the job description but not found in the resume.
+
+                    4. **Partially Matching Skills:** Identify related skills or knowledge that may partially satisfy the job requirements.
+
+                    5. **Candidate Strengths:** Highlight the candidate's relevant projects, technical skills, certifications, and experience.
+
+                    6. **Skill Gap Analysis:** Explain which missing skills the candidate should prioritize learning.
+
+                    7. **Personalized Recommendations:** Suggest practical improvements to increase the candidate's suitability for the role.
+
+                    Important instructions:
+                    - Base your analysis strictly on the provided resume and job description.
+                    - Do not invent skills, qualifications, certifications, or work experience.
+                    - Do not assume that a missing skill is known by the candidate.
+                    - Consider project experience and academic experience where relevant.
+                    - Be specific, objective, and beginner-friendly.
+                    - Distinguish between mandatory and preferred job requirements whenever possible.
+                    - Do not guarantee interview selection or job placement."""
+
+            # Generate AI response
+            with st.spinner("Analyzing your resume..."):
+
+                response = client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=prompt
+                )
+
+            # Display analysis
+            st.subheader("Resume Analysis")
+
+            st.write(response.text)
+
+        except Exception as e:
+            st.error(f"Error: {e}")
